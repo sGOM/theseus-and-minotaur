@@ -1,0 +1,23 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+sourceSets {
+    v1 { java.srcDirs = ['../src/main/java'] }   // v1을 복사하지 않고 대조군으로 쓴다
+    bench {
+        compileClasspath += main.output + v1.output
+        runtimeClasspath += main.output + v1.output
+    }
+    test {
+        compileClasspath += bench.output + v1.output
+        runtimeClasspath += bench.output + v1.output
+    }
+}
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.14.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    benchImplementation 'org.openjdk.jmh:jmh-core:1.37'
+    benchAnnotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
+}
+test { useJUnitPlatform(); maxHeapSize = '2g' }
