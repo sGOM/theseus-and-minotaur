@@ -89,4 +89,30 @@ class GoldenCountTest {
         assertEquals(length, r.moves().length());
         assertEquals(expanded, r.stats().expanded());
     }
+
+    @Test
+    void bitParallelCoversSameStates() {
+        for (Puzzle p : SolverContractTest.puzzles()) {
+            Result bits = solve("bit-parallel", p), bfs = solve("bfs-hash", p);
+            if (bits.solved()) {
+                assertTrue(bits.stats().expanded() <= bfs.stats().expanded());
+            } else {
+                assertEquals(bfs.stats().expanded(), bits.stats().expanded());
+                assertEquals(bfs.stats().generated(), bits.stats().generated());
+            }
+            assertEquals(0, bits.stats().setup() % p.maze().n());
+        }
+    }
+
+    @Test
+    void wordBoundaryWidths() {
+        for (int w : new int[]{63, 64, 65, 128}) {
+            for (long seed = 0; seed < 30; seed++) {
+                Puzzle p = MazeGenerator.generate(w, 4, 0.1, seed);
+                Result bits = solve("bit-parallel", p), bfs = solve("bfs-hash", p);
+                assertEquals(bfs.solved(), bits.solved());
+                if (bfs.solved()) assertEquals(bfs.moves().length(), bits.moves().length());
+            }
+        }
+    }
 }

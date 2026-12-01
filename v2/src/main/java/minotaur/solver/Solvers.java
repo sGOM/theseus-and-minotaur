@@ -28,6 +28,7 @@ public final class Solvers {
             optimal("bfs-hash", () -> new Bfs(HashTable::new)),
             optimal("bfs-dense", () -> new Bfs(DenseTable::new)),
             optimal("bidirectional", () -> new BidirectionalBfs(HashTable::new)),
+            optimal("bit-parallel", BitParallelBfs::new),
             // 이름에 없는 설정은 hash 표와 bucket 큐다
             optimal("dijkstra-bucket", () -> bestFirst(1, 0, new Zero())),
             optimal("dijkstra-heap", () -> new BestFirst(1, 0, new Zero(), HashTable::new, HeapQueue::new)),
