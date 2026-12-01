@@ -21,3 +21,14 @@ dependencies {
     benchAnnotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
 }
 test { useJUnitPlatform(); maxHeapSize = '2g' }
+
+def benchTask = { String name, String main ->
+    tasks.register(name, JavaExec) {
+        classpath = sourceSets.bench.runtimeClasspath
+        mainClass = main
+        maxHeapSize = '4g'
+        args = [project.findProperty('solvers') ?: '']
+    }
+}
+benchTask('corpus', 'minotaur.bench.Corpus')
+benchTask('counts', 'minotaur.bench.CountRunner')
