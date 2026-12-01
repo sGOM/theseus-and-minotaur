@@ -27,7 +27,8 @@ public final class Solvers {
     public static final List<Entry> ALL = List.of(
             optimal("bfs-hash", () -> new Bfs(HashTable::new)),
             optimal("bfs-dense", () -> new Bfs(DenseTable::new)),
-            optimal("bidirectional", () -> new BidirectionalBfs(HashTable::new)),
+            optimal("bidirectional", () -> new BidirectionalBfs(HashTable::new, false)),
+            optimal("bidirectional-alternate", () -> new BidirectionalBfs(HashTable::new, true)),
             optimal("bit-parallel", BitParallelBfs::new),
             // 이름에 없는 설정은 hash 표와 bucket 큐다
             optimal("dijkstra-bucket", () -> bestFirst(1, 0, new Zero())),

@@ -115,4 +115,13 @@ class GoldenCountTest {
             }
         }
     }
+
+    /** 교대형은 뒤쪽도 펼치므로 확장이 훨씬 많다. 기준값은 별도로 쓴 진단 코드에서 얻었다. */
+    @ParameterizedTest
+    @CsvSource({"8,6,31,1948", "8,19,12,635", "16,11,68,32620", "16,20,115,39306", "32,64,48,152597"})
+    void bidirectionalAlternateExpanded(int size, long seed, int length, int expanded) {
+        Result r = solve("bidirectional-alternate", maze(size, seed));
+        assertEquals(length, r.moves().length());
+        assertEquals(expanded, r.stats().expanded());
+    }
 }

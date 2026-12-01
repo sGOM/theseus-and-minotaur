@@ -14,9 +14,15 @@ import minotaur.store.StateTable;
 public final class BidirectionalBfs implements Solver {
 
     private final IntFunction<StateTable> tables;
+    private final boolean alternate;
 
-    public BidirectionalBfs(IntFunction<StateTable> tables) {
+    /**
+     * @param alternate 참이면 앞뒤를 번갈아, 거짓이면 작은 층(같으면 앞쪽)을 펼친다. 거짓일 때는
+     *                  뒤쪽 시작 층이 N-1개라 거의 항상 앞쪽만 펼쳐 순방향 탐색과 같아진다.
+     */
+    public BidirectionalBfs(IntFunction<StateTable> tables, boolean alternate) {
         this.tables = tables;
+        this.alternate = alternate;
     }
 
     @Override
@@ -26,8 +32,8 @@ public final class BidirectionalBfs implements Solver {
         if (p.theseus() == p.exit()) {
             return new Result(s.forward.nodes.path(0, p), s.stats(0, peakOpen));
         }
-        while (s.forward.size() > 0 && s.backward.size() > 0) {
-            boolean ahead = s.forward.size() <= s.backward.size();
+        for (int turn = 0; s.forward.size() > 0 && s.backward.size() > 0; turn++) {
+            boolean ahead = alternate ? turn % 2 == 0 : s.forward.size() <= s.backward.size();
             Side side = ahead ? s.forward : s.backward;
             Side other = ahead ? s.backward : s.forward;
             expanded += side.size();
