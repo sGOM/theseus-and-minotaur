@@ -78,6 +78,24 @@ class RulesTest {
         assertEquals(Rules.D, Rules.dirBetween(new Maze(1, 2, open), 0, 1)); // +1이 R이 아니다
     }
 
+    /** 역방향 전이는 모든 칸을 훑어 얻은 것과 같아야 한다. */
+    @Test
+    void minotaurSourcesMatchesBruteForce() {
+        for (long seed = 0; seed < 20; seed++) {
+            Maze maze = minotaur.gen.MazeGenerator.generate(7, 5, 0.2, seed).maze();
+            for (int t = 0; t < maze.n(); t++) {
+                for (int m = 0; m < maze.n(); m++) {
+                    int[] out = new int[13];
+                    int count = Rules.minotaurSources(maze, m, t, out), expected = 0;
+                    for (int from = 0; from < maze.n(); from++) {
+                        if (Rules.nextMinotaur(maze, from, t) == m) assertEquals(from, out[expected++]);
+                    }
+                    assertEquals(expected, count);
+                }
+            }
+        }
+    }
+
     static Maze open3() {
         return wallBetween();
     }

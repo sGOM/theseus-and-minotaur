@@ -24,6 +24,24 @@ public final class Rules {
         return m;
     }
 
+    /**
+     * 테세우스가 {@code t}로 온 턴에 움직여 {@code m}에 도착하는 미노타우로스의 출발 칸들을 {@code out}에 담고
+     * 개수를 돌려준다. 두 번 움직이므로 맨해튼 거리 2 이내만 보면 된다(최대 13칸).
+     */
+    public static int minotaurSources(Maze maze, int m, int t, int[] out) {
+        int w = maze.w(), x = m % w, y = m / w, count = 0;
+        for (int dy = -2; dy <= 2; dy++) {
+            int y0 = y + dy;
+            if (y0 < 0 || y0 >= maze.h()) continue;
+            int reach = 2 - Math.abs(dy);
+            for (int x0 = Math.max(0, x - reach); x0 <= Math.min(w - 1, x + reach); x0++) {
+                int from = y0 * w + x0;
+                if (nextMinotaur(maze, from, t) == m) out[count++] = from;
+            }
+        }
+        return count;
+    }
+
     /** 이 수열이 정말 탈출로 끝나는가. 탈출한 뒤에 남는 수가 있으면 거짓이다. */
     public static boolean replay(Puzzle p, String moves) {
         Maze maze = p.maze();

@@ -81,4 +81,12 @@ class GoldenCountTest {
         assertEquals(0, solve("astar-manhattan", p).stats().setup());
         assertEquals(0, solve("dijkstra-bucket", p).stats().setup());
     }
+
+    @ParameterizedTest
+    @CsvSource({"8,6,31,213", "8,19,12,111", "16,11,68,304", "16,20,115,453", "32,64,48,951", "32,70,74,2378"})
+    void bidirectionalExpanded(int size, long seed, int length, int expanded) {
+        Result r = solve("bidirectional", maze(size, seed));
+        assertEquals(length, r.moves().length());
+        assertEquals(expanded, r.stats().expanded());
+    }
 }
