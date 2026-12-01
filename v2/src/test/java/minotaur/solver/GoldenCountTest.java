@@ -46,4 +46,39 @@ class GoldenCountTest {
         // (t0,m3)을 펼치면 (t1,m2), (t0,m2)가 생기고 그 뒤로는 새 상태가 없다
         assertEquals(new Stats(3, 3, 2, 0), solve("bfs-hash", p).stats());
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "8,6,219,145,93,98,31,106,37",     "8,19,113,21,19,19,12,21,12",
+        "16,11,314,235,126,126,68,126,68", "16,20,453,420,236,229,115,192,117",
+        "32,64,962,281,127,131,48,134,48", "32,70,2448,687,237,220,76,189,84"})
+    void bestFirstExpanded(int size, long seed, int dijkstra, int manhattan, int wall,
+                           int wastar, int wastarLength, int greedy, int greedyLength) {
+        Puzzle p = maze(size, seed);
+        assertEquals(dijkstra, solve("dijkstra-bucket", p).stats().expanded());
+        assertEquals(manhattan, solve("astar-manhattan", p).stats().expanded());
+        assertEquals(wall, solve("astar-wall", p).stats().expanded());
+        assertEquals(wastar, solve("wastar2-wall", p).stats().expanded());
+        assertEquals(wastarLength, solve("wastar2-wall", p).moves().length());
+        assertEquals(greedy, solve("greedy-wall", p).stats().expanded());
+        assertEquals(greedyLength, solve("greedy-wall", p).moves().length());
+    }
+
+    @Test
+    void variantsDoIdenticalWork() {
+        for (long seed = 0; seed < 100; seed++) {
+            Puzzle p = MazeGenerator.generate(12, 12, 0.1, seed);
+            assertEquals(solve("dijkstra-bucket", p), solve("dijkstra-heap", p));
+            assertEquals(solve("astar-wall", p), solve("astar-wall-heap", p));
+            assertEquals(solve("astar-wall", p), solve("astar-wall-dense", p));
+        }
+    }
+
+    @Test
+    void setupIsReported() {
+        Puzzle p = maze(8, 6);
+        assertEquals(64, solve("astar-wall", p).stats().setup());
+        assertEquals(0, solve("astar-manhattan", p).stats().setup());
+        assertEquals(0, solve("dijkstra-bucket", p).stats().setup());
+    }
 }
