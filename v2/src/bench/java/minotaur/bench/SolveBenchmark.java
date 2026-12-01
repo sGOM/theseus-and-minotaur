@@ -2,6 +2,7 @@ package minotaur.bench;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import minotaur.core.Puzzle;
 import minotaur.solver.Solver;
 import minotaur.solver.Solvers;
@@ -13,12 +14,11 @@ import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.infra.Blackhole;
+import org.example.Solution;
 
 /** 한 무리의 미로 10개를 모두 푸는 시간을 재고 미로당 값으로 나눈다. 파라미터는 BenchMain이 채운다. */
 @State(Scope.Benchmark)
 public class SolveBenchmark {
-
-    static final String V1 = "v1-bfs";
 
     @Param("bfs-hash")
     public String solver;
@@ -27,26 +27,35 @@ public class SolveBenchmark {
     @Param("hard-8")
     public String mazes;
 
-    private Solver subject;
-    private Puzzle[] puzzles;
+    /** 미로 하나를 푸는 일. v1은 자료구조 변환을 준비 단계에서 끝내 풀이만 잰다. */
+    private interface Task {
+        Object run();
+    }
+
+    private Task[] tasks;
 
     @Setup(Level.Trial)
     public void setup() throws IOException {
-        puzzles = Corpus.read(Path.of("corpus.csv")).stream()
-                .filter(c -> key(c).equals(mazes)).map(Corpus.Case::puzzle).toArray(Puzzle[]::new);
-        if (puzzles.length != Corpus.PER_GROUP) {
-            throw new IllegalStateException(mazes + ": 미로가 " + puzzles.length + "개");
+        List<Puzzle> puzzles = Corpus.read(Path.of("corpus.csv")).stream()
+                .filter(c -> BenchPlan.key(c).equals(mazes)).map(Corpus.Case::puzzle).toList();
+        if (puzzles.size() != Corpus.PER_GROUP) {
+            throw new IllegalStateException(mazes + ": 미로가 " + puzzles.size() + "개");
         }
-        subject = solver.equals(V1) ? new V1Bfs() : Solvers.select(solver).get(0).factory().get();
+        tasks = puzzles.stream().map(this::task).toArray(Task[]::new);
     }
 
-    static String key(Corpus.Case c) {
-        return c.group() + "-" + c.size();
+    private Task task(Puzzle p) {
+        if (solver.equals(BenchPlan.V1)) {
+            Solution v1 = V1Bfs.convert(p);
+            return v1::bfsSolution;
+        }
+        Solver s = Solvers.select(solver).get(0).factory().get();
+        return () -> s.solve(p);
     }
 
     @Benchmark
     @OperationsPerInvocation(Corpus.PER_GROUP)
     public void solve(Blackhole bh) {
-        for (Puzzle p : puzzles) bh.consume(subject.solve(p));
+        for (Task t : tasks) bh.consume(t.run());
     }
 }

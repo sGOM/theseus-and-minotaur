@@ -19,6 +19,12 @@ public final class V1Bfs implements Solver {
 
     @Override
     public Result solve(Puzzle p) {
+        String moves = convert(p).bfsSolution();
+        return new Result(moves.equals("No solution!") ? null : moves, null);
+    }
+
+    /** v1의 자료구조로 바꾼다. 풀이가 아니므로 시간을 잴 때는 준비 단계에서 한 번만 한다. */
+    public static Solution convert(Puzzle p) {
         Maze maze = p.maze();
         Path[][] paths = new Path[maze.h()][maze.w()];
         for (int c = 0; c < maze.n(); c++) {
@@ -36,11 +42,10 @@ public final class V1Bfs implements Solver {
             case Rules.D -> exit.setY(exit.getY() + 1);
             default -> exit.setY(exit.getY() - 1);
         }
-        String moves = new Solution(
+        return new Solution(
                 new Labyrinth(paths), exit,
                 new Theseus(coord(maze, p.theseus()), "T"),
-                new Minotaur(coord(maze, p.minotaur()), "M")).bfsSolution();
-        return new Result(moves.equals("No solution!") ? null : moves, null);
+                new Minotaur(coord(maze, p.minotaur()), "M"));
     }
 
     private static Coord coord(Maze maze, int cell) {

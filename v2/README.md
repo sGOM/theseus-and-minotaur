@@ -18,12 +18,14 @@ Java 25가 필요하다. `v2/`에서 실행한다.
 ./gradlew test                                   # 테스트
 ./gradlew corpus                                 # 측정용 미로 목록을 다시 만든다 → corpus.csv
 ./gradlew counts                                 # 탐색량 → results/counts.csv
-./gradlew jmh                                    # 시간과 할당량 → results/jmh.json, jmh-v1.json, env.txt
-./gradlew jmh -Pquick                            # 동작 확인만(짧게) → build/
+./gradlew jmh                                    # 시간과 할당량 → results/jmh/<솔버>.json, <솔버>.env.txt
+./gradlew jmh -Psolvers=bfs-hash,v1-bfs          # 이 솔버들만 다시 잰다
+./gradlew jmh -Pquick                            # 동작 확인만(짧게) → build/jmh-quick/
 ./gradlew counts -Psolvers=bfs-hash,astar-wall   # 일부만 → build/ (커밋된 결과를 덮어쓰지 않는다)
 ```
 
-`jmh` 전체는 1시간이 넘게 걸린다. 다른 작업이 없는 상태에서 돌린다.
+`jmh` 전체는 약 1시간 걸리고 2GB 힙의 JVM을 띄운다. 다른 작업이 없는 상태에서 돌린다.
+솔버 하나가 끝날 때마다 결과를 남기므로, 중단되면 `results/jmh/`에 없는 솔버만 `-Psolvers`로 다시 재면 된다.
 
 ## 구조
 
@@ -88,15 +90,36 @@ public final class MySearch implements Solver {
 optimal("mine", MySearch::new),
 ```
 
+## 미로 무리
+
+8, 16, 32, 64칸마다 무리별로 10개씩, 시드 0부터 훑어 앞에서부터 골랐다(`corpus.csv`). `d`는 출구까지의 벽 거리다.
+
+| 무리 | 조건 |
+|---|---|
+| hard | `d ≥ W/2`이고 최단 수 ≥ `1.5d` |
+| easy | `d ≥ W/2`이고 최단 수 = `d` |
+| unsolvable | 해가 없고 도달 상태가 칸 수 이상. 64×64에서는 시드 6,000개 안에 없어 8, 16, 32만 있다 |
+
+**무리는 일반적인 난이도가 아니라 벽 거리 휴리스틱이 얼마나 맞는가로 나뉜다.** easy는 휴리스틱이 정확해
+벽 거리 A\*에 가장 유리하고, hard는 1.5배 이상 빗나가 불리하다. 그 사이의 미로는 넣지 않았다.
+hard는 드물다(64×64에서 시드 800개 중 1개). "보통 미로에서 몇 배"라고 말할 근거가 아니다.
+
 ## 결과를 읽을 때
 
-- 탐색량(`counts.csv`)과 시간(`jmh.json`)은 다른 주장이다. 한 문장에 섞지 않는다.
+- 탐색량(`counts.csv`)과 시간(`results/jmh/`)은 다른 주장이다. 한 문장에 섞지 않는다.
+- 시간은 한 무리의 미로 10개를 모두 푼 시간을 10으로 나눈 **평균**이라 큰 미로 하나가 좌우할 수 있다.
+  탐색량과 견줄 때는 중앙값이 아니라 10개의 합을 쓴다.
 - JMH 오차 구간이 겹치면 차이가 있다고 하지 않는다.
+- `expanded`는 목표 층을 세는 범위가 다르다. 한 상태씩 꺼내는 솔버는 목표를 꺼내기 전까지의 목표 층 일부를 세고,
+  층 단위인 `bit-parallel`과 `bidirectional`은 목표 층을 세지 않는다. 이 몇 %의 차이는 알고리즘의 우열이 아니다.
+  양방향의 `generated`와 `peakOpen`에는 역방향의 시작 상태 N-1개가 들어 있다.
 - 시간에는 휴리스틱 표와 비트 마스크를 만드는 비용이 들어 있다. 탐색량의 `setup`이 그 양이다.
 - `dense` 표는 64×64에서 풀이마다 약 67MB를 할당한다. 그것도 측정 대상이다.
-- 수치는 `results/env.txt`의 환경에서만 성립한다.
+- `bidirectional-alternate`는 8, 16칸만, `v1-bfs`는 8, 16, 32칸만 시간을 잰다. 더 크면 한 연산이 반복 시간 1초를 넘는다.
+- 양방향 탐색이 일반적으로 나쁘다는 결과가 아니다. 이 문제는 목표가 상태 N-1개의 집합이라 뒤쪽이 커진다.
+- 수치는 `<솔버>.env.txt`의 환경에서만 성립한다.
 
 ## v1과의 차이
 
 v1(`../src`)은 그대로 두고 대조군으로 쓴다. 테스트는 v1의 BFS와 v2의 최단 수가 같은지 확인하고,
-벤치마크는 v1의 BFS를 어댑터로 감싸 시간을 잰다(8, 16, 32칸만).
+벤치마크는 v1의 BFS도 잰다. v1 자료구조로 바꾸는 비용은 풀이가 아니므로 준비 단계에서 끝낸다.

@@ -93,6 +93,17 @@ class SolverContractTest {
         }
     }
 
+    /** 벤치마크는 변환을 준비 단계에서 끝내고 같은 Solution을 반복해 푼다. */
+    @Test
+    void v1SolutionIsReusable() {
+        for (Puzzle p : puzzles().subList(0, 50)) {
+            var solution = V1Bfs.convert(p);
+            String first = solution.bfsSolution();
+            assertEquals(first.length(), solution.bfsSolution().length());
+            assertEquals(new V1Bfs().solve(p).solved(), !first.equals("No solution!"));
+        }
+    }
+
     private static void check(Solvers.Entry e, Puzzle p) {
         Result ref = REFERENCE.solve(p), r = e.factory().get().solve(p);
         assertEquals(ref.solved(), r.solved(), () -> e.name() + ": 풀이 가능 여부가 다름");

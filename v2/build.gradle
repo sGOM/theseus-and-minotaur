@@ -22,14 +22,14 @@ dependencies {
 }
 test { useJUnitPlatform(); maxHeapSize = '2g' }
 
-def benchTask = { String name, String main ->
+def benchTask = { String name, String main, String heap ->
     tasks.register(name, JavaExec) {
         classpath = sourceSets.bench.runtimeClasspath
         mainClass = main
-        maxHeapSize = '4g'
+        maxHeapSize = heap
         args = [project.findProperty('solvers') ?: '', project.hasProperty('quick') ? 'quick' : '']
     }
 }
-benchTask('corpus', 'minotaur.bench.Corpus')
-benchTask('counts', 'minotaur.bench.CountRunner')
-benchTask('jmh', 'minotaur.bench.BenchMain')
+benchTask('corpus', 'minotaur.bench.Corpus', '4g')
+benchTask('counts', 'minotaur.bench.CountRunner', '4g')
+benchTask('jmh', 'minotaur.bench.BenchMain', '512m') // 재는 것은 fork된 JVM이다(BenchPlan.HEAP)

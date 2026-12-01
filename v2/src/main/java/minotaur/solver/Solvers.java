@@ -53,7 +53,7 @@ public final class Solvers {
     /** 쉼표로 나열한 이름의 솔버. 비어 있거나 null이면 전체. */
     public static List<Entry> select(String names) {
         if (names == null || names.isBlank()) return ALL;
-        return Arrays.stream(names.split(",")).map(String::strip).map(Solvers::named).toList();
+        return Arrays.stream(names.split(",", -1)).map(String::strip).map(Solvers::named).toList();
     }
 
     private static Entry named(String name) {

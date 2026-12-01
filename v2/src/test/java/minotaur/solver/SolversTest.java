@@ -26,6 +26,13 @@ class SolversTest {
                 Solvers.select(" bfs-dense , bfs-hash").stream().map(Solvers.Entry::name).toList());
     }
 
+    /** 빈 이름이 조용히 빈 결과가 되지 않는다. */
+    @Test
+    void selectRejectsBlankNames() {
+        assertThrows(IllegalArgumentException.class, () -> Solvers.select(","));
+        assertThrows(IllegalArgumentException.class, () -> Solvers.select("bfs-hash,"));
+    }
+
     @Test
     void namesUnique() {
         assertEquals(Solvers.ALL.size(), Solvers.ALL.stream().map(Solvers.Entry::name).distinct().count());
