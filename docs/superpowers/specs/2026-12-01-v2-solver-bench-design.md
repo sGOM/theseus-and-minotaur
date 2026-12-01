@@ -183,3 +183,10 @@ record Stats(long expanded, long generated, long peakOpen, long setup) {}
 
 ## 10. 구현자에게 맡기는 것
 ASCII 형식, `HashTable`의 해시 함수와 적재율, 의존성의 정확한 버전, `counts.csv`의 열 순서, 클래스 내부 구조. 단 6절의 순서·동점 규칙과 8절의 측정 조건은 바꾸지 않는다.
+
+## 11. 구현 중 정정 (2026-12-01)
+
+- **4절의 "양방향 BFS는 이득이 거의 없었다"는 양방향을 잰 것이 아니었다.** 역방향의 시작 층이 N-1개라 "작은 층 먼저"에서는 뒤쪽이 한 번도 실행되지 않았다(corpus와 계약 테스트 퍼즐 모두 0회). `bidirectional`은 6절대로 두고, 앞뒤를 엄격히 교대하는 `bidirectional-alternate`를 13번째로 등록했다.
+- **8절의 unsolvable 무리는 "해 없음"만으로는 도달 상태가 3~16개인 미로만 뽑혔다.** 조건에 `bfs expanded ≥ N`을 더했다. 64×64에서는 시드 6,000개에 그런 미로가 없어(최대 240) 이 무리는 8, 16, 32만 있다. 미로는 120개가 아니라 110개다.
+- JMH의 파라미터는 group×size 대신 `mazes`("hard-64") 하나다. 조합은 13 × 11 = 143개, v1은 9개이고, v1 결과는 `jmh-v1.json`에 따로 쓴다.
+- `-Psolvers`로 일부만 돌린 결과는 `results/`가 아니라 `build/`에 쓴다.

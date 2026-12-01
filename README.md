@@ -1,4 +1,7 @@
 # Theseus and Minotaur Algorithm Problem
+
+> 알고리즘을 추가하며 비용을 비교하는 새 버전은 [v2](v2/README.md)에 있습니다. 아래는 v1(2024) 설명입니다.
+
 ## 4가지의 풀이
 - BFS
 - Dijkstra
